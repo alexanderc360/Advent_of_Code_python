@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 # Define constants
+ROOT = Path(__file__).resolve().parent
 args = sys.argv
 DAY, MONTH, YEAR = (
     datetime.datetime.today().day,
@@ -31,7 +32,7 @@ elif len(args) == 3:  # python setUp.py <year> <day>
     _year, _day = int(args[1]), int(args[2])
     if not 2015 <= _year <= YEAR:
         _year = 0
-    if 1 <= _day <= 25:
+    if not 1 <= _day <= 25:
         _day = 0
 
 
@@ -44,13 +45,23 @@ else:
 
 part1 = f"""# Part 1
 import os
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
 from aocd import _impartial_submit
 
-os.system("aocd {_year} {_day} > ./{_year}/day_{_day}/input.txt")
-os.system("aocd {_year} {_day} -e > ./{_year}/day_{_day}/exampleAnswers.txt")
+INPUT = ROOT / "{_year}/day_{_day}/input.txt"
+EXAMPLE = ROOT / "{_year}/day_{_day}/example.txt"
+EXAMPLE_ANSWERS = ROOT / "{_year}/day_{_day}/exampleAnswers.txt"
 
-input = open("./{_year}/day_{_day}/input.txt")
-example = open("./{_year}/day_{_day}/example.txt")
+os.system(f'aocd {_year} {_day} > "{{INPUT}}"')
+os.system(f'aocd {_year} {_day} -e > "{{EXAMPLE_ANSWERS}}"')
+
+input = open(INPUT)
+example = open(EXAMPLE)
 
 workingData = input.readlines()  # uncomment to try input
 workingData = example.readlines()  # uncomment to try example
@@ -58,14 +69,24 @@ workingData = example.readlines()  # uncomment to try example
 
 
 # uncomment when ready to submit
-# _impartial_submit(answer, day={_day}, _year={_year})
+# _impartial_submit(answer, day={_day}, year={_year})
 """
 
 part2 = f"""# Part 2
+import os
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
 from aocd import _impartial_submit
 
-input = open("./{_year}/day_{_day}/input.txt")
-example = open("./{_year}/day_{_day}/example.txt")
+INPUT = ROOT / "{_year}/day_{_day}/input.txt"
+EXAMPLE = ROOT / "{_year}/day_{_day}/example.txt"
+
+input = open(INPUT)
+example = open(EXAMPLE)
 
 workingData = input.readlines()  # uncomment to try input
 workingData = example.readlines()  # uncomment to try example
@@ -73,20 +94,24 @@ workingData = example.readlines()  # uncomment to try example
 
 
 # uncomment when ready to submit
-# _impartial_submit(answer, day={_day}, _year={_year})
+# _impartial_submit(answer, day={_day}, year={_year})
 """
 
-# Create a dated directory
-dir = Path(str(_year)) / f"day_{_day}"
-if not dir.exists():
-    dir.mkdir(parents=True, exist_ok=True)
+# Create a dated directory relative to the repository root
+DIR = ROOT / str(_year) / f"day_{_day}"
+if not DIR.exists():
+    DIR.mkdir(parents=True, exist_ok=True)
 
 # Generate input and example files
-for f in ["input.txt", "example.txt", "exampleAnswers.txt"]:
-    if not (dir / f).exists():
-        (dir / f).touch()
+for filename in ["input.txt", "example.txt", "exampleAnswers.txt"]:
+    file = DIR / filename
+    if not file.exists():
+        file.touch()
 
-# Generate solution files using the above templates
-for d, t in [(dir / f"day{_day}_1.py", part1), (dir / f"day{_day}_2.py", part2)]:
-    if not d.exists():
-        d.write_text(t)
+# Generate solution files relative to the repository root
+for path, template in [
+    (DIR / f"day{_day}_1.py", part1),
+    (DIR / f"day{_day}_2.py", part2),
+]:
+    if not path.exists():
+        path.write_text(template)
