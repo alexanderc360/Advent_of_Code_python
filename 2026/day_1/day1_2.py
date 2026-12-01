@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from aocd import _impartial_submit
+from common.aocUtils import sort_dict_by_values
 
 INPUT = ROOT / "2026/day_1/input.txt"
 EXAMPLE = ROOT / "2026/day_1/example.txt"
@@ -25,12 +26,13 @@ answer = 1
 for i in [i.strip() for i in workingData]:
     count[i] = count.get(i, 0) + 1
 
-count_keys = [
-    int(i) for i in dict(sorted(count.items(), key=lambda item: item[1])).keys()
-]
+count_keys = [int(i) for i in sort_dict_by_values(count).keys()]
+
 
 for i in range(3):
     answer *= count_keys[i]
+
+print(answer)
 
 # uncomment when ready to submit
 # _impartial_submit(answer, day=1, year=2026)

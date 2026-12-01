@@ -34,6 +34,5 @@ count_keys = [int(i) for i in sort_dict_by_values(count, True).keys()]
 for i in range(3):
     answer *= count_keys[i]
 
-print(answer)
 # uncomment when ready to submit
 # _impartial_submit(answer, day=1, year=2026)
