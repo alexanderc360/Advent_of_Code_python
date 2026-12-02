@@ -1,22 +1,10 @@
 # Part 2
-import os
-import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
-
 from aocd import _impartial_submit
-from common.aocUtils import sort_dict_by_values
 
-INPUT = ROOT / "2026/day_1/input.txt"
-EXAMPLE = ROOT / "2026/day_1/example.txt"
-
-input = open(INPUT)
-example = open(EXAMPLE)
-
-workingData = input.readlines()  # uncomment to try input
-# workingData = example.readlines()  # uncomment to try example
+workingData = Path(__file__).with_name("input.txt").read_text(encoding="utf-8").splitlines()
+# workingData = Path(__file__).with_name("example.txt").read_text(encoding="utf-8").splitlines()
 
 
 count = {}
