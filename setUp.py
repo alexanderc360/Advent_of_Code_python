@@ -49,7 +49,7 @@ from pathlib import Path
 from aocd import _impartial_submit
 
 input_file = "input.txt"
-# input_file = "example.txt"
+input_file = "example.txt"
 workingData = (
     Path(__file__).with_name(input_file).read_text(encoding="utf-8").splitlines()
 )
@@ -66,7 +66,7 @@ from pathlib import Path
 from aocd import _impartial_submit
 
 input_file = "input.txt"
-# input_file = "example.txt"
+input_file = "example.txt"
 workingData = (
     Path(__file__).with_name(input_file).read_text(encoding="utf-8").splitlines()
 )
