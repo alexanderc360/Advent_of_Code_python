@@ -1,117 +1,123 @@
+import argparse
 import datetime
-import sys
 from pathlib import Path
 
-# Define constants
 ROOT = Path(__file__).resolve().parent
-args = sys.argv
-DAY, MONTH, YEAR = (
-    datetime.datetime.today().day,
-    datetime.datetime.today().month,
-    datetime.datetime.today().year,
-)
 
 
-if MONTH != 12 and len(args) < 3:
-    print("Advent hasn't started!!!")
-    print("Usage: python setUp.py <year> <day>")
-    print("\nThe following are available in DECEMBER ONLY:")
-    print("\tpython setUp.py")
-    print("\tpython setUp.py <day>")
-    exit(0)
+def create_day(year: int, day: int) -> None:
+    from aocd.models import Puzzle
 
-if len(args) == 1:  # python setUp.py
-    _day = DAY
-    _year = YEAR
-elif len(args) == 2:  # python setUp.py <day>
-    _day = int(args[1])
-    if not 1 <= _day <= 25:
-        _day = 0
-    _year = YEAR
-elif len(args) == 3:  # python setUp.py <year> <day>
-    _year, _day = int(args[1]), int(args[2])
-    if not 2015 <= _year <= YEAR:
-        _year = 0
-    if not 1 <= _day <= 25:
-        _day = 0
+    puzzle = Puzzle(year=year, day=day)
+    input_data = puzzle.input_data
+    examples = puzzle.examples
 
+    directory = ROOT / str(year) / f"day_{day}"
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / "input.txt").write_text(input_data + "\n", encoding="utf-8")
 
-if _year == 0 or _day == 0:
-    print("Too many or incorect arguments, exiting.")
-    exit()
-else:
-    print(f"Generated template for day {_day} of {_year}. Good luck!")
+    report = [
+        f"--- Day {day}: {puzzle.title} ---".center(80),
+        puzzle.url.center(80),
+    ]
+    for index, example in enumerate(examples, start=1):
+        report.extend(
+            [
+                f" Example data {index}/{len(examples)} ".center(80, "-"),
+                example.input_data.rstrip("\r\n"),
+                "-" * 80,
+                f"answer_a: {example.answer_a if example.answer_a is not None else '-'}",
+                f"answer_b: {example.answer_b if example.answer_b is not None else '-'}",
+                "-" * 80,
+                "",
+                "",
+            ]
+        )
+    if not examples:
+        report.append(f"No examples found for {year}/{day:02d}.")
 
+    (directory / "exampleAnswers.txt").write_text("\n".join(report), encoding="utf-8")
+    first_example = examples[0].input_data if examples else ""
+    (directory / "example.txt").write_text(
+        first_example.rstrip("\r\n") + "\n" if examples else "",
+        encoding="utf-8",
+    )
 
-part1 = f"""# Part 1
-import os
-import sys
+    part1 = f"""# Part 1
 from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
 
 from aocd import _impartial_submit
 
-INPUT = ROOT / "{_year}/day_{_day}/input.txt"
-EXAMPLE = ROOT / "{_year}/day_{_day}/example.txt"
-EXAMPLE_ANSWERS = ROOT / "{_year}/day_{_day}/exampleAnswers.txt"
-
-os.system(f'aocd {_year} {_day} > "{{INPUT}}"')
-os.system(f'aocd {_year} {_day} -e > "{{EXAMPLE_ANSWERS}}"')
-
-input = open(INPUT)
-example = open(EXAMPLE)
-
-workingData = input.readlines()  # uncomment to try input
-workingData = example.readlines()  # uncomment to try example
+workingData = Path(__file__).with_name("input.txt").read_text(encoding="utf-8").splitlines()
+# workingData = Path(__file__).with_name("example.txt").read_text(encoding="utf-8").splitlines()
 
 
+# Solve the puzzle here.
 
-# uncomment when ready to submit
-# _impartial_submit(answer, day={_day}, year={_year})
+# _impartial_submit(answer, day={day}, year={year})
 """
 
-part2 = f"""# Part 2
-import os
-import sys
+    part2 = f"""# Part 2
 from pathlib import Path
-
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
 
 from aocd import _impartial_submit
 
-INPUT = ROOT / "{_year}/day_{_day}/input.txt"
-EXAMPLE = ROOT / "{_year}/day_{_day}/example.txt"
-
-input = open(INPUT)
-example = open(EXAMPLE)
-
-workingData = input.readlines()  # uncomment to try input
-workingData = example.readlines()  # uncomment to try example
+workingData = Path(__file__).with_name("input.txt").read_text(encoding="utf-8").splitlines()
+# workingData = Path(__file__).with_name("example.txt").read_text(encoding="utf-8").splitlines()
 
 
+# Solve the puzzle here.
 
-# uncomment when ready to submit
-# _impartial_submit(answer, day={_day}, year={_year})
+# _impartial_submit(answer, day={day}, year={year})
 """
 
-# Create a dated directory relative to the repository root
-DIR = ROOT / str(_year) / f"day_{_day}"
-if not DIR.exists():
-    DIR.mkdir(parents=True, exist_ok=True)
+    for part, template in ((1, part1), (2, part2)):
+        solution = directory / f"day{day}_{part}.py"
+        if not solution.exists():
+            solution.write_text(template, encoding="utf-8")
 
-# Generate input and example files
-for filename in ["input.txt", "example.txt", "exampleAnswers.txt"]:
-    file = DIR / filename
-    if not file.exists():
-        file.touch()
+    print(f"Generated template and puzzle data for day {day} of {year}.")
 
-# Generate solution files relative to the repository root
-for path, template in [
-    (DIR / f"day{_day}_1.py", part1),
-    (DIR / f"day{_day}_2.py", part2),
-]:
-    if not path.exists():
-        path.write_text(template)
+
+def main() -> None:
+    today = datetime.date.today()
+    parser = argparse.ArgumentParser(
+        description="Create Advent of Code solution files and fetch puzzle data."
+    )
+    parser.add_argument(
+        "year_or_day",
+        nargs="?",
+        type=int,
+        help="year when followed by a day, or day during December",
+    )
+    parser.add_argument(
+        "day",
+        nargs="?",
+        type=int,
+        help="puzzle day (defaults to today's day during December)",
+    )
+    args = parser.parse_args()
+
+    if args.year_or_day is None and args.day is None:
+        if today.month != 12:
+            parser.error("provide both year and day outside December")
+        year, day = today.year, today.day
+    elif args.year_or_day is not None and args.day is None:
+        if today.month != 12:
+            parser.error("provide both year and day outside December")
+        year, day = today.year, args.year_or_day
+    elif args.year_or_day is not None and args.day is not None:
+        year, day = args.year_or_day, args.day
+    else:
+        parser.error("provide both year and day, or just day during December")
+
+    if not 2015 <= year <= today.year:
+        parser.error(f"year must be between 2015 and {today.year}")
+    if not 1 <= day <= 25:
+        parser.error("day must be between 1 and 25")
+
+    create_day(year, day)
+
+
+if __name__ == "__main__":
+    main()
