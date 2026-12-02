@@ -2,6 +2,7 @@
 from pathlib import Path
 
 from aocd import _impartial_submit
+from day2_1 import distance_traveled
 
 input_file = "input.txt"
 # input_file = "example.txt"
@@ -11,16 +12,16 @@ workingData = (
 
 
 waypoints = "roygbv"
-occur = {l: workingData.count(l) for l in waypoints}
-cur = distance = 0
-for i in range(len(workingData)):
-    for j in range(len(waypoints), 0, -1):
-        far = waypoints[(cur + j) % len(waypoints)]
-        if occur[far] > 0:
-            cur = waypoints.find(far)
-            occur[far] -= 1
-            distance += j
-            break
+waypoints_sorted = "rvbgyo"
+remain = ""
+distance = cur = 0
+for i in waypoints_sorted:
+    occur = workingData.count(i)
+    if occur > 1:
+        distance += 6 * (occur - 1)
+        remain += i
+
+distance += distance_traveled(remain)
 print(distance)
 
 # _impartial_submit(distance, day=2, year=2026)
