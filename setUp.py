@@ -48,8 +48,11 @@ from pathlib import Path
 
 from aocd import _impartial_submit
 
-workingData = Path(__file__).with_name("input.txt").read_text(encoding="utf-8").splitlines()
-# workingData = Path(__file__).with_name("example.txt").read_text(encoding="utf-8").splitlines()
+input_file = "input.txt"
+# input_file = "example.txt"
+workingData = (
+    Path(__file__).with_name(input_file).read_text(encoding="utf-8").splitlines()
+)
 
 
 # Solve the puzzle here.
@@ -62,8 +65,11 @@ from pathlib import Path
 
 from aocd import _impartial_submit
 
-workingData = Path(__file__).with_name("input.txt").read_text(encoding="utf-8").splitlines()
-# workingData = Path(__file__).with_name("example.txt").read_text(encoding="utf-8").splitlines()
+input_file = "input.txt"
+# input_file = "example.txt"
+workingData = (
+    Path(__file__).with_name(input_file).read_text(encoding="utf-8").splitlines()
+)
 
 
 # Solve the puzzle here.
