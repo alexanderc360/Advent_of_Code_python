@@ -14,7 +14,7 @@ workingData = (
 waypoints = "roygbv"
 waypoints_sorted = "rvbgyo"
 remain = ""
-distance = cur = 0
+distance = 0
 for i in waypoints_sorted:
     occur = workingData.count(i)
     if occur > 1:
