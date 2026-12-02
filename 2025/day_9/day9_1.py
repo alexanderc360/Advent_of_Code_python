@@ -12,8 +12,6 @@ workingData = (
 )
 
 largest = 0
-X = Y = 0
-
 coords = [
     tuple(map(int, re.fullmatch(r"(\d+),(\d+)", line.strip()).groups()))
     for line in workingData
